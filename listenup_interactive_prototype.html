@@ -1,0 +1,818 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --app-bg:#0f0f1a;--app-surface:#1a1a2e;--app-card:#22223b;--app-border:rgba(255,255,255,0.08);
+  --purple:#7F77DD;--purple-light:#EEEDFE;--purple-dark:#3C3489;
+  --teal:#1D9E75;--teal-light:#E1F5EE;
+  --amber:#EF9F27;--amber-light:#FAEEDA;
+  --coral:#D85A30;--coral-light:#FAECE7;
+  --green:#639922;--green-light:#EAF3DE;
+  --text-1:#f0f0ff;--text-2:#a0a0c0;--text-3:#606080;
+  --xp-bar:#534AB7;--combo:#EF9F27;
+}
+body{font-family:var(--font-sans);background:var(--app-bg);color:var(--text-1);font-size:14px;line-height:1.5;min-height:600px}
+.phone{max-width:380px;margin:0 auto;background:var(--app-bg);min-height:600px;position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;min-height:600px;animation:fadeUp .25s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px;flex-shrink:0}
+.xp-row{display:flex;align-items:center;gap:8px;padding:0 16px 12px;flex-shrink:0}
+.xp-track{flex:1;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;border-radius:3px;background:var(--xp-bar);transition:width .6s cubic-bezier(.4,0,.2,1)}
+.stat-pill{background:rgba(255,255,255,0.07);border:0.5px solid var(--app-border);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:4px}
+.stat-pill i{font-size:13px;color:var(--amber)}
+.section-title{font-size:11px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;padding:0 16px 10px}
+.scroll-area{flex:1;overflow-y:auto;padding:0 16px;padding-bottom:80px}
+.scroll-area::-webkit-scrollbar{display:none}
+.world-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(127,119,221,0.12);border:0.5px solid rgba(127,119,221,0.3);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--purple);margin-bottom:12px;cursor:pointer;transition:all .15s}
+.world-pill:hover{background:rgba(127,119,221,0.2)}
+.section-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.sec-card{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.sec-card:hover{border-color:rgba(127,119,221,0.4);background:#252540}
+.sec-card.locked{opacity:.5;cursor:default}
+.sec-card.crowned{border-color:rgba(239,159,39,0.5)}
+.crown-badge{position:absolute;top:8px;right:8px;font-size:14px}
+.sec-mode{font-size:10px;color:var(--text-3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.sec-name{font-size:13px;font-weight:500;color:var(--text-1);margin-bottom:6px}
+.sec-stars{font-size:11px;color:var(--amber)}
+.sec-score{font-size:11px;color:var(--text-3)}
+.stars-row{display:flex;gap:2px;margin-bottom:4px}
+.star{width:12px;height:12px;border-radius:50%}
+.star.on{background:var(--amber)}
+.star.off{background:rgba(255,255,255,0.1)}
+.boss-card{background:linear-gradient(135deg,#1a0a2e,#2a1040);border:0.5px solid rgba(215,83,126,0.4);border-radius:16px;padding:16px;margin-bottom:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .15s}
+.boss-card:hover{border-color:rgba(215,83,126,0.7)}
+.boss-icon{width:48px;height:48px;border-radius:12px;background:rgba(215,83,126,0.15);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.boss-name{font-size:13px;font-weight:500;color:#ED93B1;margin-bottom:2px}
+.boss-sub{font-size:11px;color:var(--text-3)}
+.lock-icon{margin-left:auto;font-size:16px;color:var(--text-3)}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;background:var(--app-surface);border-top:0.5px solid var(--app-border);display:flex;padding:8px 0 12px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;color:var(--text-3);transition:color .15s;font-size:10px}
+.tab.active{color:var(--purple)}
+.tab i{font-size:20px}
+
+.pre-session{flex:1;display:flex;flex-direction:column;padding:16px}
+.mode-hero{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:20px;padding:24px 20px;text-align:center;margin-bottom:16px}
+.mode-emoji{font-size:48px;margin-bottom:12px}
+.mode-title{font-size:20px;font-weight:500;color:var(--text-1);margin-bottom:4px}
+.mode-desc{font-size:13px;color:var(--text-2);line-height:1.5}
+.predict-card{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:16px;padding:16px;margin-bottom:16px}
+.predict-label{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.predict-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.predict-btn{background:rgba(255,255,255,0.04);border:0.5px solid var(--app-border);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--text-2);cursor:pointer;text-align:center;transition:all .15s}
+.predict-btn:hover,.predict-btn.sel{background:rgba(127,119,221,0.15);border-color:rgba(127,119,221,0.5);color:var(--purple)}
+.start-btn{background:var(--purple);border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:500;color:#fff;cursor:pointer;transition:all .15s;width:100%;margin-top:auto}
+.start-btn:hover{background:#6b63cc}
+.start-btn:active{transform:scale(.98)}
+
+.q-hud{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex-shrink:0}
+.combo-display{display:flex;align-items:center;gap:6px;background:rgba(239,159,39,0.12);border:0.5px solid rgba(239,159,39,0.3);border-radius:20px;padding:5px 12px}
+.combo-fire{font-size:14px}
+.combo-num{font-size:13px;font-weight:500;color:var(--amber)}
+.progress-dots{display:flex;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.1);transition:all .2s}
+.dot.done{background:var(--teal)}
+.dot.current{background:var(--purple);transform:scale(1.3)}
+.dot.wrong{background:var(--coral)}
+.audio-player{margin:0 16px 16px;background:var(--app-card);border:0.5px solid var(--app-border);border-radius:16px;padding:16px;flex-shrink:0}
+.audio-waveform{display:flex;align-items:center;gap:3px;height:32px;margin-bottom:12px}
+.wave-bar{flex:1;border-radius:2px;background:rgba(127,119,221,0.3);transition:height .1s}
+.wave-bar.active{background:var(--purple)}
+.audio-controls{display:flex;align-items:center;gap:10px}
+.play-btn{width:36px;height:36px;border-radius:50%;background:var(--purple);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;flex-shrink:0;transition:all .15s}
+.play-btn:hover{background:#6b63cc}
+.play-btn:active{transform:scale(.95)}
+.audio-timeline{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden}
+.audio-progress{height:100%;background:var(--purple);border-radius:2px;width:0%;transition:width .3s linear}
+.replay-count{font-size:11px;color:var(--text-3)}
+.q-body{flex:1;padding:0 16px;overflow-y:auto}
+.q-body::-webkit-scrollbar{display:none}
+.q-number{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.q-text{font-size:15px;color:var(--text-1);line-height:1.5;margin-bottom:16px}
+.answer-input{width:100%;background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:14px 16px;font-size:16px;color:var(--text-1);outline:none;transition:all .15s;font-family:var(--font-sans)}
+.answer-input:focus{border-color:rgba(127,119,221,0.6)}
+.answer-input.correct{border-color:var(--teal);background:rgba(29,158,117,0.08)}
+.answer-input.wrong{border-color:var(--coral);background:rgba(216,90,48,0.08)}
+.answer-input::placeholder{color:var(--text-3)}
+.submit-btn{width:100%;background:rgba(127,119,221,0.15);border:0.5px solid rgba(127,119,221,0.4);border-radius:12px;padding:13px;font-size:14px;color:var(--purple);cursor:pointer;margin-top:12px;font-family:var(--font-sans);transition:all .15s}
+.submit-btn:hover{background:rgba(127,119,221,0.25)}
+
+.why-wrong-sheet{background:var(--app-surface);border:0.5px solid var(--app-border);border-radius:20px 20px 0 0;padding:20px 16px;margin:12px 0 0;flex-shrink:0}
+.ww-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ww-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ww-icon.correct{background:rgba(29,158,117,0.15);color:var(--teal)}
+.ww-icon.wrong{background:rgba(216,90,48,0.15);color:var(--coral)}
+.ww-title{font-size:14px;font-weight:500}
+.ww-section{margin-bottom:12px}
+.ww-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-3);margin-bottom:4px}
+.ww-text{font-size:13px;color:var(--text-2);line-height:1.5}
+.clue-pill{display:inline-block;background:rgba(239,159,39,0.12);border:0.5px solid rgba(239,159,39,0.3);color:var(--amber);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500}
+.next-btn{width:100%;background:var(--purple);border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:500;color:#fff;cursor:pointer;transition:all .15s}
+.next-btn:hover{background:#6b63cc}
+.next-btn:active{transform:scale(.98)}
+
+.xp-float{position:absolute;font-size:16px;font-weight:500;color:var(--amber);pointer-events:none;animation:floatUp .8s ease forwards;z-index:100}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.combo-burst{position:absolute;font-size:13px;font-weight:500;color:var(--purple);pointer-events:none;animation:floatUp .8s ease .1s forwards;z-index:100}
+
+.summary-content{flex:1;padding:16px;overflow-y:auto}
+.summary-content::-webkit-scrollbar{display:none}
+.score-ring-wrap{text-align:center;padding:20px 0}
+.score-ring{width:100px;height:100px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:28px;font-weight:500;position:relative}
+.score-ring.great{background:rgba(29,158,117,0.15);border:2px solid var(--teal);color:var(--teal)}
+.score-ring.ok{background:rgba(127,119,221,0.15);border:2px solid var(--purple);color:var(--purple)}
+.score-label{font-size:13px;color:var(--text-2)}
+.crown-reveal{background:rgba(239,159,39,0.08);border:0.5px solid rgba(239,159,39,0.3);border-radius:14px;padding:14px;text-align:center;margin-bottom:12px}
+.crown-big{font-size:36px;margin-bottom:4px}
+.crown-text{font-size:13px;font-weight:500;color:var(--amber)}
+.crown-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.xp-earned-row{display:flex;align-items:center;justify-content:space-between;background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.xp-earned-label{font-size:12px;color:var(--text-2)}
+.xp-earned-val{font-size:14px;font-weight:500;color:var(--purple)}
+.weakness-card{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:14px;padding:14px;margin-bottom:12px}
+.weakness-title{font-size:12px;font-weight:500;margin-bottom:10px;color:var(--text-2)}
+.weakness-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.weakness-name{font-size:12px;color:var(--text-2);width:90px;flex-shrink:0}
+.weakness-bar-wrap{flex:1;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden}
+.weakness-bar-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.weakness-pct{font-size:11px;color:var(--text-3);width:30px;text-align:right}
+.actions-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.action-btn{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:13px;font-size:13px;color:var(--text-2);cursor:pointer;text-align:center;font-family:var(--font-sans);transition:all .15s}
+.action-btn:hover{border-color:rgba(127,119,221,0.4);color:var(--purple)}
+.action-btn.primary{background:var(--purple);border-color:transparent;color:#fff}
+.action-btn.primary:hover{background:#6b63cc}
+
+.progress-screen{flex:1;overflow-y:auto;padding:0 16px 80px}
+.progress-screen::-webkit-scrollbar{display:none}
+.band-card{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:16px}
+.band-num{font-size:36px;font-weight:500;color:var(--purple)}
+.band-sub{font-size:11px;color:var(--text-3)}
+.band-info{flex:1}
+.band-label{font-size:12px;color:var(--text-2);margin-bottom:3px}
+.band-progress-track{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.band-progress-fill{height:100%;border-radius:3px;background:var(--purple);width:60%}
+.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.skill-tile{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:12px;cursor:pointer;transition:all .15s}
+.skill-tile:hover{border-color:rgba(127,119,221,0.4)}
+.skill-tile.mastered{border-color:rgba(239,159,39,0.4);background:rgba(239,159,39,0.04)}
+.skill-tile.locked{opacity:.5}
+.skill-icon{font-size:20px;margin-bottom:4px}
+.skill-name{font-size:12px;font-weight:500;margin-bottom:2px}
+.skill-lv{font-size:11px;color:var(--text-3)}
+.coach-card{background:rgba(127,119,221,0.08);border:0.5px solid rgba(127,119,221,0.2);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:12px;cursor:pointer;transition:all .15s}
+.coach-card:hover{background:rgba(127,119,221,0.14)}
+.coach-avatar{width:40px;height:40px;border-radius:50%;background:rgba(127,119,221,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.coach-msg{font-size:13px;color:var(--text-2);line-height:1.5}
+.coach-name{font-size:11px;color:var(--purple);margin-bottom:2px;font-weight:500}
+
+.daily-screen{flex:1;overflow-y:auto;padding:0 16px 80px}
+.daily-screen::-webkit-scrollbar{display:none}
+.daily-header{background:rgba(29,158,117,0.08);border:0.5px solid rgba(29,158,117,0.2);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.daily-streak{font-size:28px;font-weight:500;color:var(--teal)}
+.daily-streak-label{font-size:11px;color:var(--text-3)}
+.daily-timer{font-size:12px;color:var(--text-3);text-align:right}
+.challenge-card{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.challenge-card:hover{border-color:rgba(127,119,221,0.4)}
+.challenge-card.done{opacity:.6}
+.ch-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ch-speed{background:rgba(239,159,39,0.12)}
+.ch-accuracy{background:rgba(127,119,221,0.12)}
+.ch-endurance{background:rgba(216,90,48,0.12)}
+.ch-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.ch-sub{font-size:11px;color:var(--text-3)}
+.ch-reward{font-size:11px;color:var(--amber);margin-top:3px}
+.ch-check{margin-left:auto;font-size:18px;color:var(--teal)}
+.ch-arrow{margin-left:auto;font-size:16px;color:var(--text-3)}
+.weekly-card{background:var(--app-card);border:0.5px solid var(--app-border);border-radius:16px;padding:16px;margin-bottom:12px}
+.week-days{display:flex;gap:6px;margin-top:10px}
+.week-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.week-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.week-dot.done{background:var(--teal);color:#fff}
+.week-dot.today{background:var(--purple);color:#fff}
+.week-dot.empty{background:rgba(255,255,255,0.06);color:var(--text-3)}
+.week-label{font-size:9px;color:var(--text-3)}
+</style>
+
+<h2 class="sr-only">ListenUp — interactive IELTS listening game prototype with home, gameplay, summary, progress, and daily challenge screens</h2>
+<div class="phone" id="app">
+
+<div class="screen active" id="screen-home">
+  <div class="topbar">
+    <div>
+      <div style="font-size:11px;color:var(--text-3)">Good morning</div>
+      <div style="font-size:16px;font-weight:500">Tanvir 👋</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="stat-pill"><i class="ti ti-flame" aria-hidden="true"></i>7</div>
+      <div class="stat-pill" style="color:var(--purple)"><i class="ti ti-bolt" style="color:var(--purple)" aria-hidden="true"></i>1,240 XP</div>
+    </div>
+  </div>
+  <div class="xp-row">
+    <div style="font-size:11px;color:var(--text-3);white-space:nowrap">Lv 8</div>
+    <div class="xp-track"><div class="xp-fill" style="width:62%"></div></div>
+    <div style="font-size:11px;color:var(--text-3);white-space:nowrap">Lv 9</div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="section-title">Current world</div>
+    <div class="world-pill" onclick="goScreen('screen-world')"><i class="ti ti-map-pin" style="font-size:13px" aria-hidden="true"></i>World 1 — Daily Survival English</div>
+
+    <div class="section-title">Continue training</div>
+    <div class="section-grid">
+      <div class="sec-card crowned" onclick="goScreen('screen-pre')">
+        <div class="crown-badge">👑</div>
+        <div class="sec-mode">Number Catcher</div>
+        <div class="sec-name">At the pharmacy</div>
+        <div class="stars-row"><div class="star on"></div><div class="star on"></div><div class="star on"></div></div>
+        <div class="sec-score">10/10 · Mastered</div>
+      </div>
+      <div class="sec-card" onclick="goScreen('screen-pre')">
+        <div class="sec-mode">Spelling Master</div>
+        <div class="sec-name">Hotel booking</div>
+        <div class="stars-row"><div class="star on"></div><div class="star on"></div><div class="star off"></div></div>
+        <div class="sec-score">7/10 · Continue</div>
+      </div>
+      <div class="sec-card" onclick="goScreen('screen-pre')">
+        <div class="sec-mode">Distractor Hunter</div>
+        <div class="sec-name">Train timetable</div>
+        <div class="stars-row"><div class="star on"></div><div class="star off"></div><div class="star off"></div></div>
+        <div class="sec-score">5/10 · Retry</div>
+      </div>
+      <div class="sec-card locked">
+        <div class="crown-badge"><i class="ti ti-lock" style="font-size:13px;color:var(--text-3)" aria-hidden="true"></i></div>
+        <div class="sec-mode">Map Explorer</div>
+        <div class="sec-name">City centre</div>
+        <div class="stars-row"><div class="star off"></div><div class="star off"></div><div class="star off"></div></div>
+        <div class="sec-score">Locked</div>
+      </div>
+    </div>
+
+    <div class="section-title">World 1 boss fight</div>
+    <div class="boss-card" onclick="goScreen('screen-pre')">
+      <div class="boss-icon">🔱</div>
+      <div>
+        <div class="boss-name">The Receptionist</div>
+        <div class="boss-sub">Mixed modes · 8/10 required · No hints</div>
+      </div>
+      <i class="ti ti-chevron-right lock-icon" aria-hidden="true"></i>
+    </div>
+
+    <div class="section-title">AI coach tip</div>
+    <div class="coach-card" onclick="sendPrompt('What should I focus on to improve my IELTS listening from Band 5 to 6?')">
+      <div class="coach-avatar">🦉</div>
+      <div>
+        <div class="coach-name">Coach Aria</div>
+        <div class="coach-msg">You missed 3 distractor questions this week. Try listening for the word <span style="color:var(--amber);font-weight:500">"actually"</span> — it almost always signals a correction in IELTS. ↗</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="goScreen('screen-home')"><i class="ti ti-home" aria-hidden="true"></i>Home</div>
+    <div class="tab" onclick="goScreen('screen-daily')"><i class="ti ti-bolt" aria-hidden="true"></i>Daily</div>
+    <div class="tab" onclick="goScreen('screen-progress')"><i class="ti ti-chart-bar" aria-hidden="true"></i>Progress</div>
+    <div class="tab" onclick="goScreen('screen-home')"><i class="ti ti-user" aria-hidden="true"></i>Profile</div>
+  </div>
+</div>
+
+<div class="screen" id="screen-world">
+  <div class="topbar">
+    <button style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:20px;padding:0" onclick="goScreen('screen-home')" aria-label="back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div style="font-size:15px;font-weight:500">World 1</div>
+    <div style="width:24px"></div>
+  </div>
+  <div class="scroll-area" style="padding-top:4px">
+    <div style="background:rgba(29,158,117,0.08);border:0.5px solid rgba(29,158,117,0.2);border-radius:14px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:32px">🌿</div>
+      <div><div style="font-size:14px;font-weight:500;color:#5DCAA5">Daily Survival English</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">Band 3.5–4.5 · 10 sections · 1 boss</div></div>
+    </div>
+    <div class="section-title">All sections</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+      <div style="background:var(--app-card);border:0.5px solid rgba(239,159,39,0.4);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="goScreen('screen-pre')">
+        <div style="font-size:20px">👑</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">At the pharmacy</div><div style="font-size:11px;color:var(--text-3)">Number Catcher · 10/10</div></div>
+        <div style="display:flex;gap:3px"><div class="star on" style="width:10px;height:10px"></div><div class="star on" style="width:10px;height:10px"></div><div class="star on" style="width:10px;height:10px"></div></div>
+      </div>
+      <div style="background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="goScreen('screen-pre')">
+        <div style="font-size:20px">✍️</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">Hotel booking</div><div style="font-size:11px;color:var(--text-3)">Spelling Master · 7/10</div></div>
+        <div style="display:flex;gap:3px"><div class="star on" style="width:10px;height:10px"></div><div class="star on" style="width:10px;height:10px"></div><div class="star off" style="width:10px;height:10px"></div></div>
+      </div>
+      <div style="background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="goScreen('screen-pre')">
+        <div style="font-size:20px">🎯</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">Train timetable</div><div style="font-size:11px;color:var(--text-3)">Distractor Hunter · 5/10</div></div>
+        <div style="display:flex;gap:3px"><div class="star on" style="width:10px;height:10px"></div><div class="star off" style="width:10px;height:10px"></div><div class="star off" style="width:10px;height:10px"></div></div>
+      </div>
+      <div style="background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;opacity:.45">
+        <i class="ti ti-lock" style="font-size:20px;color:var(--text-3)" aria-hidden="true"></i>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">City centre map</div><div style="font-size:11px;color:var(--text-3)">Map Explorer · Locked</div></div>
+      </div>
+      <div style="background:var(--app-card);border:0.5px solid var(--app-border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;opacity:.45">
+        <i class="ti ti-lock" style="font-size:20px;color:var(--text-3)" aria-hidden="true"></i>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">Supermarket trip</div><div style="font-size:11px;color:var(--text-3)">Number Catcher · Locked</div></div>
+      </div>
+    </div>
+    <div class="boss-card" onclick="goScreen('screen-pre')">
+      <div class="boss-icon">🔱</div>
+      <div><div class="boss-name">Boss: The Receptionist</div><div class="boss-sub">Unlock after 7/10 sections cleared</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-pre">
+  <div class="topbar">
+    <button style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:20px;padding:0" onclick="goScreen('screen-home')" aria-label="back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div style="font-size:15px;font-weight:500">Train timetable</div>
+    <div style="width:24px"></div>
+  </div>
+  <div class="pre-session">
+    <div class="mode-hero">
+      <div class="mode-emoji">🎯</div>
+      <div class="mode-title">Distractor Hunter</div>
+      <div class="mode-desc">The speaker will correct information mid-sentence. Catch the final answer — not the first one said. Listen all the way to the end.</div>
+    </div>
+    <div class="predict-card">
+      <div class="predict-label">Prediction training — what type of answer do you expect?</div>
+      <div class="predict-grid" id="predict-grid">
+        <div class="predict-btn" onclick="selectPredict(this)">A number or time</div>
+        <div class="predict-btn" onclick="selectPredict(this)">A name or place</div>
+        <div class="predict-btn" onclick="selectPredict(this)">A day or date</div>
+        <div class="predict-btn" onclick="selectPredict(this)">An action or fact</div>
+      </div>
+    </div>
+    <div style="background:var(--app-card);border:0.5px solid var(--app-border);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">Difficulty</div>
+        <div style="font-size:13px;color:var(--text-2)">★★★☆☆ Intermediate</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">Replays allowed</div>
+        <div style="font-size:13px;color:var(--text-2)">1 per question</div>
+      </div>
+    </div>
+    <button class="start-btn" onclick="goScreen('screen-question');startGame()">Start mission</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-question" style="position:relative">
+  <div class="q-hud">
+    <div class="combo-display" id="combo-display">
+      <span class="combo-fire">🔥</span>
+      <span class="combo-num" id="combo-num">0 combo</span>
+    </div>
+    <div class="progress-dots" id="progress-dots"></div>
+    <div style="font-size:12px;color:var(--text-3)" id="q-counter">Q1/10</div>
+  </div>
+
+  <div class="audio-player">
+    <div class="audio-waveform" id="waveform"></div>
+    <div class="audio-controls">
+      <button class="play-btn" id="play-btn" onclick="togglePlay()" aria-label="play audio"><i class="ti ti-player-play" id="play-icon" aria-hidden="true"></i></button>
+      <div class="audio-timeline"><div class="audio-progress" id="audio-prog"></div></div>
+      <span class="replay-count" id="replay-count">1 replay left</span>
+    </div>
+  </div>
+
+  <div class="q-body">
+    <div class="q-number" id="q-num-label">Question 1</div>
+    <div class="q-text" id="q-text">The next train to Edinburgh departs at platform ___.</div>
+    <input class="answer-input" id="answer-input" type="text" placeholder="Type your answer here…" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkAnswer()">
+    <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Submit answer</button>
+  </div>
+
+  <div id="feedback-sheet" style="display:none">
+    <div class="why-wrong-sheet" id="ww-sheet">
+      <div class="ww-header">
+        <div class="ww-icon" id="ww-icon">✓</div>
+        <div class="ww-title" id="ww-title">Correct!</div>
+      </div>
+      <div class="ww-section">
+        <div class="ww-label">Correct answer</div>
+        <div class="ww-text" id="ww-answer"></div>
+      </div>
+      <div class="ww-section" id="ww-why-section">
+        <div class="ww-label">Why this is the answer</div>
+        <div class="ww-text" id="ww-why"></div>
+      </div>
+      <div class="ww-section" id="ww-clue-section">
+        <div class="ww-label">Key signal word</div>
+        <div class="ww-text"><span class="clue-pill" id="ww-clue"></span></div>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next question</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-summary">
+  <div class="topbar">
+    <div style="font-size:15px;font-weight:500">Session complete!</div>
+  </div>
+  <div class="summary-content">
+    <div class="score-ring-wrap">
+      <div class="score-ring great" id="score-ring">
+        <span id="final-score">8/10</span>
+      </div>
+      <div class="score-label" id="score-label">Great effort — one more push for the crown!</div>
+    </div>
+
+    <div class="crown-reveal" id="crown-reveal" style="display:none">
+      <div class="crown-big">👑</div>
+      <div class="crown-text">Master Crown earned!</div>
+      <div class="crown-sub">You scored 10/10 — this section is fully mastered</div>
+    </div>
+
+    <div class="xp-earned-row"><span class="xp-earned-label">Base XP</span><span class="xp-earned-val" id="base-xp">+80 XP</span></div>
+    <div class="xp-earned-row"><span class="xp-earned-label">Combo bonus</span><span class="xp-earned-val" id="combo-xp">+20 XP</span></div>
+    <div class="xp-earned-row" style="border-top:0.5px solid var(--app-border);margin-top:4px"><span class="xp-earned-label" style="font-weight:500">Total earned</span><span class="xp-earned-val" style="font-size:16px" id="total-xp">+100 XP</span></div>
+
+    <div class="weakness-card" style="margin-top:12px">
+      <div class="weakness-title">Your listening breakdown</div>
+      <div class="weakness-row">
+        <span class="weakness-name">Numbers</span>
+        <div class="weakness-bar-wrap"><div class="weakness-bar-fill" style="width:85%;background:var(--teal)"></div></div>
+        <span class="weakness-pct">85%</span>
+      </div>
+      <div class="weakness-row">
+        <span class="weakness-name">Spelling</span>
+        <div class="weakness-bar-wrap"><div class="weakness-bar-fill" style="width:72%;background:var(--purple)"></div></div>
+        <span class="weakness-pct">72%</span>
+      </div>
+      <div class="weakness-row">
+        <span class="weakness-name">Distractors</span>
+        <div class="weakness-bar-wrap"><div class="weakness-bar-fill" style="width:54%;background:var(--amber)"></div></div>
+        <span class="weakness-pct">54%</span>
+      </div>
+      <div class="weakness-row">
+        <span class="weakness-name">Map tasks</span>
+        <div class="weakness-bar-wrap"><div class="weakness-bar-fill" style="width:40%;background:var(--coral)"></div></div>
+        <span class="weakness-pct">40%</span>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="action-btn" onclick="goScreen('screen-home')">Back to home</button>
+      <button class="action-btn primary" onclick="restartGame();goScreen('screen-question')">Play again</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-progress">
+  <div class="topbar">
+    <div style="font-size:16px;font-weight:500">My progress</div>
+    <div class="stat-pill"><i class="ti ti-flame" style="color:var(--amber)" aria-hidden="true"></i>7-day streak</div>
+  </div>
+  <div class="progress-screen">
+    <div class="band-card">
+      <div>
+        <div class="band-sub">Estimated band</div>
+        <div class="band-num">5.0</div>
+      </div>
+      <div class="band-info">
+        <div class="band-label">Progress to Band 6.0</div>
+        <div class="band-progress-track"><div class="band-progress-fill"></div></div>
+        <div style="font-size:11px;color:var(--text-3)">Keep completing World 3 sections</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="padding:0 0 10px">Skill tree</div>
+    <div class="skill-grid">
+      <div class="skill-tile mastered"><div class="skill-icon">🔢</div><div class="skill-name">Number Hearing</div><div class="skill-lv">Level 4 · Mastered</div></div>
+      <div class="skill-tile mastered"><div class="skill-icon">✍️</div><div class="skill-name">Spelling Hearing</div><div class="skill-lv">Level 3 · Active</div></div>
+      <div class="skill-tile"><div class="skill-icon">🎯</div><div class="skill-name">Distractor Resist.</div><div class="skill-lv">Level 2 · Training</div></div>
+      <div class="skill-tile"><div class="skill-icon">🌍</div><div class="skill-name">Accent Adaptation</div><div class="skill-lv">Level 1 · Unlocked</div></div>
+      <div class="skill-tile locked"><div class="skill-icon">⚡</div><div class="skill-name">Fast Processing</div><div class="skill-lv">Locked · need Lv 3</div></div>
+      <div class="skill-tile locked"><div class="skill-icon">📚</div><div class="skill-name">Academic Listening</div><div class="skill-lv">Locked · World 3</div></div>
+    </div>
+
+    <div class="section-title" style="padding:0 0 10px">AI coach</div>
+    <div class="coach-card" onclick="sendPrompt('Give me a personalized IELTS listening study plan based on my weaknesses in distractors and map tasks')">
+      <div class="coach-avatar">🦉</div>
+      <div>
+        <div class="coach-name">Coach Aria says</div>
+        <div class="coach-msg">Your map task accuracy is 40%. I recommend 10 minutes of Map Explorer daily this week. Want a personalised plan? ↗</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="padding:0 0 10px">Achievements</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="background:var(--app-card);border:0.5px solid rgba(239,159,39,0.4);border-radius:10px;padding:10px 12px;text-align:center;flex:1;min-width:80px"><div style="font-size:22px">👑</div><div style="font-size:10px;color:var(--amber);margin-top:2px">Crown ×3</div></div>
+      <div style="background:var(--app-card);border:0.5px solid rgba(29,158,117,0.4);border-radius:10px;padding:10px 12px;text-align:center;flex:1;min-width:80px"><div style="font-size:22px">🔥</div><div style="font-size:10px;color:var(--teal);margin-top:2px">7-day streak</div></div>
+      <div style="background:var(--app-card);border:0.5px solid var(--app-border);border-radius:10px;padding:10px 12px;text-align:center;flex:1;min-width:80px;opacity:.4"><div style="font-size:22px">🏆</div><div style="font-size:10px;color:var(--text-3);margin-top:2px">Iron Ear</div></div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab" onclick="goScreen('screen-home')"><i class="ti ti-home" aria-hidden="true"></i>Home</div>
+    <div class="tab" onclick="goScreen('screen-daily')"><i class="ti ti-bolt" aria-hidden="true"></i>Daily</div>
+    <div class="tab active" onclick="goScreen('screen-progress')"><i class="ti ti-chart-bar" aria-hidden="true"></i>Progress</div>
+    <div class="tab" onclick="goScreen('screen-home')"><i class="ti ti-user" aria-hidden="true"></i>Profile</div>
+  </div>
+</div>
+
+<div class="screen" id="screen-daily">
+  <div class="topbar">
+    <div style="font-size:16px;font-weight:500">Daily challenges</div>
+    <div class="stat-pill"><i class="ti ti-flame" style="color:var(--amber)" aria-hidden="true"></i>7</div>
+  </div>
+  <div class="daily-screen">
+    <div class="daily-header">
+      <div>
+        <div class="daily-streak">7</div>
+        <div class="daily-streak-label">day streak</div>
+      </div>
+      <div>
+        <div style="display:flex;gap:4px;margin-bottom:6px">
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--teal)"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--teal)"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--teal)"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--text-3)"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--text-3)"></div>
+        </div>
+        <div class="daily-timer">Resets in 14h 22m</div>
+      </div>
+    </div>
+
+    <div class="section-title">Today's challenges</div>
+    <div class="challenge-card done">
+      <div class="ch-icon ch-speed"><i class="ti ti-bolt" style="font-size:20px;color:var(--amber)" aria-hidden="true"></i></div>
+      <div>
+        <div class="ch-title">Speed round</div>
+        <div class="ch-sub">5 number questions in under 30s each</div>
+        <div class="ch-reward">+40 XP · +1 hint token</div>
+      </div>
+      <i class="ti ti-circle-check ch-check" aria-hidden="true"></i>
+    </div>
+    <div class="challenge-card" onclick="goScreen('screen-pre')">
+      <div class="ch-icon ch-accuracy"><i class="ti ti-target" style="font-size:20px;color:var(--purple)" aria-hidden="true"></i></div>
+      <div>
+        <div class="ch-title">Accuracy challenge</div>
+        <div class="ch-sub">3 Spelling Master correct in a row</div>
+        <div class="ch-reward">+40 XP · +2 SP</div>
+      </div>
+      <i class="ti ti-chevron-right ch-arrow" aria-hidden="true"></i>
+    </div>
+    <div class="challenge-card" onclick="goScreen('screen-pre')">
+      <div class="ch-icon ch-endurance"><i class="ti ti-brain" style="font-size:20px;color:var(--coral)" aria-hidden="true"></i></div>
+      <div>
+        <div class="ch-title">Memory challenge</div>
+        <div class="ch-sub">Complete 10 questions with no replay</div>
+        <div class="ch-reward">+60 XP · special badge</div>
+      </div>
+      <i class="ti ti-chevron-right ch-arrow" aria-hidden="true"></i>
+    </div>
+
+    <div class="weekly-card">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:13px;font-weight:500">This week</div>
+        <div style="font-size:11px;color:var(--text-3)">5/7 days · Weekly chest at 7</div>
+      </div>
+      <div class="week-days">
+        <div class="week-day"><div class="week-dot done">M</div><div class="week-label">Mon</div></div>
+        <div class="week-day"><div class="week-dot done">T</div><div class="week-label">Tue</div></div>
+        <div class="week-day"><div class="week-dot done">W</div><div class="week-label">Wed</div></div>
+        <div class="week-day"><div class="week-dot done">T</div><div class="week-label">Thu</div></div>
+        <div class="week-day"><div class="week-dot done">F</div><div class="week-label">Fri</div></div>
+        <div class="week-day"><div class="week-dot today">S</div><div class="week-label">Sat</div></div>
+        <div class="week-day"><div class="week-dot empty">S</div><div class="week-label">Sun</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">This week's event</div>
+    <div style="background:rgba(216,90,48,0.08);border:0.5px solid rgba(216,90,48,0.25);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:28px">🔢</div>
+      <div>
+        <div style="font-size:13px;font-weight:500;color:#F0997B">Number Blitz Week</div>
+        <div style="font-size:11px;color:var(--text-3);margin-top:2px">Double XP on all Number Catcher sections · 3 days left</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab" onclick="goScreen('screen-home')"><i class="ti ti-home" aria-hidden="true"></i>Home</div>
+    <div class="tab active" onclick="goScreen('screen-daily')"><i class="ti ti-bolt" aria-hidden="true"></i>Daily</div>
+    <div class="tab" onclick="goScreen('screen-progress')"><i class="ti ti-chart-bar" aria-hidden="true"></i>Progress</div>
+    <div class="tab" onclick="goScreen('screen-home')"><i class="ti ti-user" aria-hidden="true"></i>Profile</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const questions = [
+  {text:"The next train to Edinburgh departs from platform ___ .",answer:"9",why:"The speaker first said 'platform 7' but then corrected: 'Actually, that's changed — it's platform 9.'",clue:"actually"},
+  {text:"The booking reference number is ___ .",answer:"TK4821",why:"After hesitation, the agent confirmed: 'That's T-K-4-8-2-1.' The initial partial number was a trap.",clue:"that's"},
+  {text:"The departure time has been changed to ___ .",answer:"14:35",why:"The original departure was 14:05, but the announcement corrected it to 14:35 due to delays.",clue:"changed to"},
+  {text:"The lost property office is on the ___ floor.",answer:"second",why:"The information desk first mentioned the first floor, then corrected: 'Sorry, I mean the second floor.'",clue:"I mean"},
+  {text:"Passengers should contact ___ for assistance.",answer:"Customer Services",why:"The speaker mentioned 'platform staff' first, then redirected to 'Customer Services' as the correct contact.",clue:"redirected"}
+];
+let qIdx=0, score=0, combo=0, totalXP=0, playing=false, playTimer=null, audioInterval=null, replayLeft=1, answered=false;
+
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function selectPredict(el){
+  document.querySelectorAll('.predict-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function buildWaveform(){
+  const wf=document.getElementById('waveform');
+  wf.innerHTML='';
+  for(let i=0;i<28;i++){
+    const h=Math.floor(Math.random()*22)+6;
+    const bar=document.createElement('div');
+    bar.className='wave-bar';
+    bar.style.height=h+'px';
+    wf.appendChild(bar);
+  }
+}
+
+function animateWave(){
+  const bars=document.querySelectorAll('.wave-bar');
+  let i=0;
+  clearInterval(audioInterval);
+  audioInterval=setInterval(()=>{
+    bars.forEach((b,j)=>{
+      const h=Math.floor(Math.random()*22)+6;
+      b.style.height=h+'px';
+      b.classList.toggle('active',j===i%bars.length);
+    });
+    i++;
+  },120);
+}
+
+function stopWave(){
+  clearInterval(audioInterval);
+  document.querySelectorAll('.wave-bar').forEach(b=>b.classList.remove('active'));
+}
+
+function togglePlay(){
+  if(answered)return;
+  if(!playing){
+    if(replayLeft<=0)return;
+    playing=true;
+    replayLeft--;
+    document.getElementById('replay-count').textContent=replayLeft+' replay left';
+    document.getElementById('play-icon').className='ti ti-player-pause';
+    animateWave();
+    let prog=0;
+    const dur=4000;
+    clearInterval(playTimer);
+    playTimer=setInterval(()=>{
+      prog+=100/dur*100;
+      document.getElementById('audio-prog').style.width=Math.min(prog,100)+'%';
+      if(prog>=100){
+        clearInterval(playTimer);
+        playing=false;
+        stopWave();
+        document.getElementById('play-icon').className='ti ti-player-play';
+        document.getElementById('audio-prog').style.width='100%';
+      }
+    },100);
+  } else {
+    playing=false;
+    clearInterval(playTimer);
+    stopWave();
+    document.getElementById('play-icon').className='ti ti-player-play';
+  }
+}
+
+function loadQuestion(){
+  const q=questions[qIdx];
+  answered=false;
+  replayLeft=1;
+  document.getElementById('replay-count').textContent='1 replay left';
+  document.getElementById('q-num-label').textContent='Question '+(qIdx+1);
+  document.getElementById('q-text').textContent=q.text;
+  document.getElementById('q-counter').textContent='Q'+(qIdx+1)+'/'+questions.length;
+  document.getElementById('answer-input').value='';
+  document.getElementById('answer-input').className='answer-input';
+  document.getElementById('answer-input').disabled=false;
+  document.getElementById('submit-btn').style.display='block';
+  document.getElementById('feedback-sheet').style.display='none';
+  document.getElementById('audio-prog').style.width='0%';
+  document.getElementById('play-icon').className='ti ti-player-play';
+  playing=false;
+  clearInterval(playTimer);
+  stopWave();
+  buildDots();
+}
+
+function buildDots(){
+  const cont=document.getElementById('progress-dots');
+  cont.innerHTML='';
+  questions.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i<qIdx?' done':i===qIdx?' current':'');
+    cont.appendChild(d);
+  });
+}
+
+function checkAnswer(){
+  if(answered)return;
+  const input=document.getElementById('answer-input');
+  const val=input.value.trim();
+  if(!val)return;
+  answered=true;
+  input.disabled=true;
+  document.getElementById('submit-btn').style.display='none';
+  clearInterval(playTimer);
+  stopWave();
+  playing=false;
+  document.getElementById('play-icon').className='ti ti-player-play';
+
+  const q=questions[qIdx];
+  const correct=val.toLowerCase()===q.answer.toLowerCase();
+
+  if(correct){
+    combo++;
+    const xp=10+(combo>=6?20:combo>=3?10:0);
+    totalXP+=xp;
+    score++;
+    input.className='answer-input correct';
+    showFloat('+'+xp+' XP', false);
+    if(combo>=3)showFloat('Combo x'+combo+'!', true);
+    showFeedback(true, q);
+  } else {
+    combo=0;
+    input.className='answer-input wrong';
+    showFeedback(false, q);
+  }
+  document.getElementById('combo-num').textContent=combo+' combo';
+  updateDot(correct);
+}
+
+function updateDot(correct){
+  const dots=document.querySelectorAll('.dot');
+  if(dots[qIdx]){dots[qIdx].classList.remove('current');dots[qIdx].classList.add(correct?'done':'wrong');}
+}
+
+function showFeedback(correct, q){
+  const sheet=document.getElementById('feedback-sheet');
+  const icon=document.getElementById('ww-icon');
+  const title=document.getElementById('ww-title');
+  icon.className='ww-icon '+(correct?'correct':'wrong');
+  icon.textContent=correct?'✓':'✗';
+  title.textContent=correct?'Correct!':'Not quite';
+  document.getElementById('ww-answer').textContent='Correct answer: '+q.answer;
+  document.getElementById('ww-why').textContent=q.why;
+  document.getElementById('ww-clue').textContent='"'+q.clue+'"';
+  const whySection=document.getElementById('ww-why-section');
+  const clueSection=document.getElementById('ww-clue-section');
+  whySection.style.display=correct?'none':'block';
+  clueSection.style.display='block';
+  sheet.style.display='block';
+  const nextBtn=document.getElementById('next-btn');
+  nextBtn.textContent=qIdx>=questions.length-1?'See results':'Next question';
+}
+
+function nextQuestion(){
+  qIdx++;
+  if(qIdx>=questions.length){
+    showSummary();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showSummary(){
+  const pct=Math.round(score/questions.length*10);
+  const crowned=pct===10;
+  document.getElementById('final-score').textContent=score+'/'+questions.length;
+  document.getElementById('score-ring').className='score-ring '+(score>=7?'great':'ok');
+  document.getElementById('score-label').textContent=crowned?'Perfect score — Master Crown earned!':score>=7?'Great effort — one more push for the crown!':'Keep practising — you\'ll get there!';
+  document.getElementById('crown-reveal').style.display=crowned?'block':'none';
+  const comboBonus=Math.round(combo*5);
+  const base=score*10;
+  document.getElementById('base-xp').textContent='+'+base+' XP';
+  document.getElementById('combo-xp').textContent='+'+comboBonus+' XP';
+  document.getElementById('total-xp').textContent='+'+(base+comboBonus)+' XP';
+  goScreen('screen-summary');
+}
+
+function showFloat(text, isCombo){
+  const el=document.createElement('div');
+  el.className=isCombo?'combo-burst':'xp-float';
+  el.textContent=text;
+  el.style.top=(isCombo?'120px':'100px');
+  el.style.left=(isCombo?'120px':'200px');
+  document.getElementById('app').appendChild(el);
+  setTimeout(()=>el.remove(),900);
+}
+
+function startGame(){
+  qIdx=0;score=0;combo=0;totalXP=0;answered=false;
+  buildWaveform();
+  loadQuestion();
+}
+
+function restartGame(){
+  startGame();
+}
+
+buildWaveform();
+buildDots();
+</script>
